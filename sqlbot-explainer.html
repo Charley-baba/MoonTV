@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SQLBot 是什麼？一頁看懂「用說話查資料」的 AI 工具</title>
+<style>
+:root{--bg:#f7f8fb;--card:#fff;--ink:#1d2433;--sub:#5b6478;--brand:#3b6cf6;--soft:#e9efff;--ok:#18a058;--warn:#d9822b;--line:#e3e7ef}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#2748c9,#3b6cf6 60%,#6a93ff);color:#fff;padding:56px 0 48px}
+header h1{margin:0 0 12px;font-size:clamp(28px,5vw,42px);line-height:1.3}
+header p{margin:0;font-size:18px;opacity:.95;max-width:680px}
+.tag{display:inline-block;background:rgba(255,255,255,.2);padding:2px 12px;border-radius:99px;font-size:14px;margin-bottom:14px}
+section{padding:36px 0 8px}
+h2{font-size:26px;margin:0 0 6px}
+h2 small{display:block;font-size:15px;color:var(--sub);font-weight:400}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin:16px 0}
+.concl{border-left:6px solid var(--brand);background:var(--soft);font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.grid .card{margin:0}
+.ico{font-size:30px}
+.card h3{margin:6px 0 4px;font-size:18px}
+.card p{margin:0;color:var(--sub);font-size:15px}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px 14px 60px;margin:10px 0}
+.steps li:before{counter-increment:s;content:counter(s);position:absolute;left:16px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;background:var(--brand);color:#fff;text-align:center;line-height:32px;font-weight:700}
+.demo-q{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.demo-q button{border:1px solid var(--brand);background:#fff;color:var(--brand);padding:8px 14px;border-radius:99px;font-size:15px;cursor:pointer}
+.demo-q button.on{background:var(--brand);color:#fff}
+.bubble{background:var(--soft);padding:10px 14px;border-radius:12px;margin:8px 0}
+pre{background:#1d2433;color:#cfe0ff;padding:14px;border-radius:10px;overflow:auto;font-size:13.5px;line-height:1.6;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}
+th{background:#f1f4fa}
+.bar{height:18px;background:var(--brand);border-radius:4px}
+.note{font-size:13px;color:var(--sub)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.good{border-top:4px solid var(--ok)}.bad{border-top:4px solid var(--warn)}
+ul{padding-left:20px;margin:8px 0}
+dl dt{font-weight:700;margin-top:12px}dl dd{margin:0;color:var(--sub)}
+footer{padding:30px 0 50px;color:var(--sub);font-size:14px}
+a{color:var(--brand)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="tag">開源 · AI 智能問數</span>
+<h1>SQLBot：用「講話」就能查公司資料</h1>
+<p>不用會寫程式、不用請工程師撈資料。像聊天一樣問問題，它就幫你查資料庫、整理成表格和圖表。</p>
+</div></header>
+
+<main class="wrap">
+
+<section>
+<div class="card concl"><b>一句話結論：</b>SQLBot 是由 DataEase 開源團隊推出的「智能問數」系統（Text-to-SQL）。它把你用中文問的問題，透過大型語言模型（AI）翻譯成資料庫看得懂的查詢語言（SQL），再把結果畫成圖表給你看。<br>
+<b>簡單說：它是資料庫的「AI 翻譯官 + 小幫手分析師」。</b></div>
+</section>
+
+<section>
+<h2>先從日常比喻理解<small>為什麼需要它？</small></h2>
+<div class="two">
+<div class="card bad"><h3>😓 以前要查資料</h3><p>老闆想知道「上個月哪個產品賣最好？」→ 找資訊部門 → 對方寫程式查詢 → 等半天 → 再請他改條件重查。</p></div>
+<div class="card good"><h3>😀 有了 SQLBot</h3><p>直接在對話框輸入同一句話 → 幾秒鐘後看到表格和長條圖 → 還可以接著追問「那北部地區呢？」</p></div>
+</div>
+<p class="note">資料庫就像一個超大倉庫，SQL 是跟倉庫管理員溝通的「專用暗語」。SQLBot 幫你把日常說話翻成這種暗語。</p>
+</section>
+
+<section>
+<h2>它是怎麼運作的？<small>四步驟，背後的事你不用管</small></h2>
+<ol class="steps">
+<li><b>你用中文提問</b>：例如「各地區上個月的銷售額是多少？」</li>
+<li><b>AI 讀懂問題</b>：參考資料表的欄位說明、你設定的專有名詞與範例（這就是所謂 RAG：先查資料再回答，避免亂猜）。</li>
+<li><b>自動產生 SQL 並查詢</b>：到你連接的資料庫裡把資料撈出來。</li>
+<li><b>整理成答案</b>：以表格、圖表呈現，還能繼續追問、深入分析。</li>
+</ol>
+</section>
+
+<section>
+<h2>互動體驗<small>點一個問題，看看 SQLBot 會怎麼做（示意範例，非真實資料）</small></h2>
+<div class="card">
+<div class="demo-q" id="qs"></div>
+<div class="bubble" id="ask"></div>
+<div class="note">🤖 AI 在背後自動產生的查詢（你不需要看懂）：</div>
+<pre id="sql"></pre>
+<div class="note">📊 結果：</div>
+<div id="res"></div>
+</div>
+</section>
+
+<section>
+<h2>主要功能<small>官方 README 提到的重點</small></h2>
+<div class="grid">
+<div class="card"><div class="ico">💬</div><h3>對話式問數</h3><p>用自然語言問，取得數據與圖表，也能接續追問分析（ChatBI）。</p></div>
+<div class="card"><div class="ico">⚙️</div><h3>設定簡單</h3><p>只要接上一個大型語言模型與一個資料來源即可使用，不必複雜開發。</p></div>
+<div class="card"><div class="ico">🎯</div><h3>可越用越準</h3><p>能設定自訂提示詞、專有名詞庫（例如「業績」指哪個欄位）、SQL 範例，提高準確度。</p></div>
+<div class="card"><div class="ico">🔒</div><h3>權限與隔離</h3><p>以工作空間隔離資源，並可設定細緻的資料權限，誰能看什麼資料可以管。</p></div>
+<div class="card"><div class="ico">🔌</div><h3>容易整合</h3><p>可嵌入網頁、彈窗，也支援 MCP 呼叫，能接到 n8n、Dify、MaxKB、DataEase 等平台。</p></div>
+<div class="card"><div class="ico">🗄️</div><h3>多種資料來源</h3><p>搜尋資料指出支援 MySQL、SQL Server、Oracle、PostgreSQL，以及 Excel、CSV 檔。</p></div>
+</div>
+</section>
+
+<section>
+<h2>適合誰用？</h2>
+<div class="grid">
+<div class="card"><h3>👔 主管／業務</h3><p>自己隨時查業績、客戶、庫存，不必排隊等報表。</p></div>
+<div class="card"><h3>📈 營運／行銷</h3><p>快速試各種分析角度，找出趨勢。</p></div>
+<div class="card"><h3>🧑‍💻 資訊／資料團隊</h3><p>減少重複撈資料的雜事，把時間用在更重要的工作。</p></div>
+</div>
+</section>
+
+<section>
+<h2>想用的話要準備什麼？</h2>
+<div class="card">
+<ul>
+<li><b>部署</b>：官方提供 Docker 映像（<code>dataease/sqlbot</code>），也有 1Panel 應用商店與離線安裝包。網頁預設在 8000 埠。</li>
+<li><b>設定</b>：登入後接上 AI 模型（例如 DeepSeek 等）與資料來源，再補充專有名詞與範例。</li>
+<li><b>開始問</b>：用中文提問，看結果、再追問。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>使用前要注意的事<small>誠實說清楚</small></h2>
+<div class="card">
+<ul>
+<li>⚠️ <b>AI 有可能答錯</b>：重要決策前，請核對它產生的 SQL 與數字；設定好專有名詞與範例能明顯改善。</li>
+<li>⚠️ <b>預設帳密是公開的</b>：官方 README 列有預設管理員帳號，安裝後務必立刻改密碼。</li>
+<li>⚠️ <b>資料隱私</b>：若使用雲端 AI 模型，資料表結構等資訊可能會送給模型服務商；對敏感資料可考慮自架模型。</li>
+<li>⚠️ <b>授權條款</b>：採 FIT2CLOUD 開源授權，官方描述約等同 GPLv3 再加額外限制（例如修改版須保留 SQLBot 標誌與版權資訊）。商用前請自行確認條款。</li>
+</ul>
+</div>
+</section>
+
+<section>
+<h2>名詞小辭典</h2>
+<div class="card"><dl>
+<dt>Text-to-SQL</dt><dd>把「人話」自動轉成 SQL 查詢語言。</dd>
+<dt>SQL</dt><dd>與資料庫溝通的標準語言，例如「撈出符合條件的資料」。</dd>
+<dt>LLM（大型語言模型）</dt><dd>像 ChatGPT、DeepSeek 這類能理解與產生文字的 AI。</dd>
+<dt>RAG</dt><dd>回答前先查閱你提供的資料（欄位說明、術語、範例），讓 AI 少亂猜。</dd>
+<dt>ChatBI</dt><dd>用聊天方式做商業數據分析。</dd>
+<dt>MCP</dt><dd>讓 AI 工具之間互相呼叫功能的通用接口。</dd>
+</dl></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">
+資料來源：
+<a href="https://github.com/dataease/SQLBot">官方 GitHub（dataease/SQLBot）</a>、
+<a href="https://hub.docker.com/r/dataease/SQLbot">Docker Hub</a>、
+<a href="https://damodev.csdn.net/6a437c51662f9a54cb86be7c.html">CSDN 介紹文章</a>。
+支援的資料庫清單來自第三方整理，實際以官方文件為準。互動範例中的數據皆為虛構示意。
+</div></footer>
+
+<script>
+const D=[
+{q:"上個月各地區的銷售額是多少？",sql:"SELECT region, SUM(amount) AS sales\nFROM orders\nWHERE order_date >= '2026-11-01' AND order_date < '2026-12-01'\nGROUP BY region ORDER BY sales DESC;",rows:[["北區",520],["中區",380],["南區",290],["東區",110]],unit:"萬元"},
+{q:"哪三個產品賣最好？",sql:"SELECT product, SUM(qty) AS units\nFROM order_items\nGROUP BY product ORDER BY units DESC LIMIT 3;",rows:[["產品 A",1850],["產品 C",1420],["產品 B",960]],unit:"件"},
+{q:"今年每季新增了多少客戶？",sql:"SELECT QUARTER(created_at) AS q, COUNT(*) AS new_customers\nFROM customers\nWHERE YEAR(created_at)=2026 GROUP BY q;",rows:[["第 1 季",240],["第 2 季",310],["第 3 季",285],["第 4 季",402]],unit:"位"}
+];
+const qs=document.getElementById('qs');
+function show(i){
+  [...qs.children].forEach((b,j)=>b.classList.toggle('on',i===j));
+  const d=D[i],max=Math.max(...d.rows.map(r=>r[1]));
+  document.getElementById('ask').textContent="🙋 "+d.q;
+  document.getElementById('sql').textContent=d.sql;
+  document.getElementById('res').innerHTML="<table><tr><th>項目</th><th>數值（"+d.unit+"）</th><th style='width:45%'>圖表</th></tr>"+
+   d.rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td><div class='bar' style='width:"+(r[1]/max*100)+"%'></div></td></tr>").join("")+"</table>";
+}
+D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.q;b.onclick=()=>show(i);qs.appendChild(b)});
+show(0);
+</script>
+</body>
+</html>
